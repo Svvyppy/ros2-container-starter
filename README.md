@@ -41,39 +41,11 @@ ros2 run ros2_container_smoke container_smoke
 
 ### rqt и RViz2 в VS Code на Linux
 
-Для локального Docker на Linux с X11 или XWayland выполни на хосте в графической сессии. Понадобится команда `xauth`.
+Открой проект в VS Code из локальной сессии Linux с X11 или XWayland. В **Dev Containers: Reopen in Container** выбери **ROS 2 Jazzy (Linux GUI)**. Для открытого devcontainer используй **Dev Containers: Switch Container**. На Linux-хосте нужна команда `xauth` (в Ubuntu её можно установить через `sudo apt install xauth`).
 
-```bash
-(
-  set -euo pipefail
-  umask 077
-  auth_dir="$HOME/.cache/ros2-container-starter"
-  mkdir -p "$auth_dir"
-  auth_file=$(mktemp "$auth_dir/Xauthority.XXXXXX")
-  trap 'rm -f -- "$auth_file"' EXIT
-  xauth nlist "$DISPLAY" | sed 's/^..../ffff/' | xauth -f "$auth_file" nmerge -
-  test -s "$auth_file"
-  mv -f -- "$auth_file" "$auth_dir/Xauthority"
-)
-```
+Профиль в `.devcontainer/linux-gui/` сам подготавливает X11-файл доступа на хосте и подключает его и сокет в контейнере только для чтения. Запусти `rqt` или `rviz2` в терминале контейнера. Для программного рендеринга RViz2 используй `LIBGL_ALWAYS_SOFTWARE=1 rviz2`.
 
-Добавь эти два поля в `devcontainer.json` и выполни **Dev Containers: Rebuild Container**. Они передают X11-сокет и файл доступа только для чтения. Файл доступа обновляется повторным запуском команды на хосте при смене графической сессии.
-
-```json
-{
-  "containerEnv": {
-    "DISPLAY": "${localEnv:DISPLAY}",
-    "XAUTHORITY": "/tmp/ros2-xauthority",
-    "QT_X11_NO_MITSHM": "1"
-  },
-  "mounts": [
-    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,readonly",
-    "source=${localEnv:HOME}/.cache/ros2-container-starter/Xauthority,target=/tmp/ros2-xauthority,type=bind,readonly"
-  ]
-}
-```
-
-Запусти `rqt` или `rviz2` в терминале контейнера. Для программного рендеринга RViz2 используй `LIBGL_ALWAYS_SOFTWARE=1 rviz2`.
+Для разработки в другом репозитории можно скопировать папку `.devcontainer/linux-gui/` целиком. Если используешь опубликованный dev-образ, замени объект `"build"` в конфигурации профиля на поле `"image"` с тегом образа, который содержит rqt. Профиль **ROS 2 Jazzy** подходит для запуска без дисплея.
 
 ## Локальный запуск runtime
 
