@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!docker/
+!docker/runtime-entrypoint.sh
+!src/
+!src/**
+**/__pycache__/
+.git

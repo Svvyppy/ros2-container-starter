@@ -1,0 +1,6 @@
+/build/
+/install/
+/log/
+/.cache/
+/.ruff_cache/
+__pycache__/
