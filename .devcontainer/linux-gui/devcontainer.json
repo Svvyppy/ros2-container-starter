@@ -1,0 +1,36 @@
+{
+  "name": "ROS 2 Jazzy (Linux GUI)",
+  "build": {
+    "dockerfile": "../../Dockerfile",
+    "context": "../..",
+    "target": "dev"
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/ros2_ws,type=bind",
+  "workspaceFolder": "/workspaces/ros2_ws",
+  "remoteUser": "ubuntu",
+  "updateRemoteUserUID": true,
+  "initializeCommand": [
+    "bash",
+    "${localWorkspaceFolder}/.devcontainer/linux-gui/prepare-x11.sh"
+  ],
+  "containerEnv": {
+    "DISPLAY": "${localEnv:DISPLAY}",
+    "XAUTHORITY": "/tmp/ros2-x11/Xauthority",
+    "QT_X11_NO_MITSHM": "1"
+  },
+  "mounts": [
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,readonly",
+    "source=${localEnv:HOME}/.cache/ros2-container-starter/x11,target=/tmp/ros2-x11,type=bind,readonly"
+  ],
+  "postCreateCommand": "/ros_entrypoint.sh colcon build",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff"
+      ]
+    }
+  }
+}

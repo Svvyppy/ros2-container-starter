@@ -23,9 +23,22 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         clang-format \
         clangd \
+        evtest \
+        gdb \
         git \
+        iproute2 \
+        iputils-ping \
+        libgl1-mesa-dri \
         python3-rosdep \
+        ros-jazzy-demo-nodes-cpp \
+        ros-jazzy-joy \
+        ros-jazzy-rosbag2 \
+        ros-jazzy-rqt-common-plugins \
+        ros-jazzy-rviz2 \
+        ros-jazzy-teleop-twist-keyboard \
+        ros-jazzy-tf2-tools \
         sudo \
+        usbutils \
     && rm -rf /var/lib/apt/lists/* \
     && printf '%s\n' 'ubuntu ALL=(root) NOPASSWD:ALL' > /etc/sudoers.d/ubuntu \
     && chmod 0440 /etc/sudoers.d/ubuntu \
@@ -36,7 +49,12 @@ USER ubuntu
 RUN printf '\n%s\n' 'source /opt/ros/jazzy/setup.bash' >> /home/ubuntu/.bashrc \
     && clangd --version \
     && clang-format --version \
-    && ruff --version
+    && ruff --version \
+    && source /opt/ros/jazzy/setup.bash \
+    && command -v rqt \
+    && ros2 pkg executables rviz2 | grep -Fx 'rviz2 rviz2' \
+    && ros2 pkg executables joy | grep -Fx 'joy joy_node' \
+    && ros2 bag --help >/dev/null
 WORKDIR /workspaces/ros2_ws
 CMD ["bash"]
 
